@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kule Bloxx — 9. Sınıf Operatörler ve Algoritma Yarışması</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Üst Çubuk -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand" id="brand-home" title="Ana Ekran">
+        <span class="brand-icon">🏗️</span>
+        <div class="brand-text">
+          <span class="brand-title">KULE BLOXX</span>
+          <span class="brand-sub">9. Sınıf Operatörler & Algoritma Arenası</span>
+        </div>
+      </div>
+      <span class="conn-pill" id="conn-pill" title="Bağlantı Durumu">⏳ Bağlanıyor...</span>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn-pill" id="btn-sound-toggle" title="Sesi Aç / Kapat">
+        <span id="sound-icon">🔊</span>
+        <span class="hide-sm">Ses</span>
+      </button>
+      <button class="btn-pill btn-pill-warn hidden" id="btn-global-reset" title="Ortak Bilgisayar İçin Oturumu Sıfırla">
+        <span>🔄</span>
+        <span class="hide-sm">Yeni Öğrenci</span>
+      </button>
+      <button class="btn-pill btn-pill-blue" id="btn-open-teacher">
+        <span>👩‍🏫</span>
+        <span>Öğretmen Paneli</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Bildirimleri -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. GİRİŞ EKRANI (Ad-Soyad + Sınıf + Avatar, Oda Kodu Yok!)            -->
+  <!-- ===================================================================== -->
+  <main id="view-login" class="view active">
+    <div class="login-wrapper">
+      <div class="login-hero">
+        <div class="hero-badge">🏗️ 9. SINIF PROGRAMLAMAYA GİRİŞ VE ALGORİTMA</div>
+        <h1 class="hero-title">
+          SORUYU ÇÖZ, <span class="txt-orange">KATINI BIRAK,</span><br/>
+          EN YÜKSEK <span class="txt-blue">GÖKDELENİ</span> KUR!
+        </h1>
+        <p class="hero-desc">
+          Operatörler, İşlem Önceliği, İfade ve Eşitlikler konularında <strong>200+ benzersiz soru</strong> ile yarış!
+          Vinç kancasından sallanan renkli apartman katlarını tam üst üste diz, dengeyi koru ve sınıf şampiyonu ol.
+        </p>
+        <div class="hero-chips">
+          <div class="hero-chip"><span>⭐</span> Tam İsabet = +50 Bonus Puan</div>
+          <div class="hero-chip"><span>❤️</span> 3 Can — Bitse bile tekrar dene, rekorunu geç!</div>
+          <div class="hero-chip"><span>🏆</span> Canlı Sınıf Liderlik Şeridi & Konfetili Podyum</div>
+        </div>
+      </div>
+
+      <form id="login-form" class="arcade-card login-card" autocomplete="off">
+        <div class="card-head-row">
+          <h2>🎮 Hızlı Sınıf Girişi</h2>
+          <span class="tag-green">Şifresiz • Oda Kodsuz</span>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="input-student-name">Ad-Soyad</label>
+            <input
+              id="input-student-name"
+              type="text"
+              maxlength="24"
+              placeholder="Örn: Ahmet Yılmaz"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="input-branch">Sınıf / Şube Seç</label>
+            <select id="input-branch" required></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Karakterini Seç (12 Çizgi Film Karakteri)</label>
+          <div id="avatar-grid" class="avatar-grid"></div>
+        </div>
+
+        <button type="submit" class="btn-orange btn-xl" id="btn-join-lobby">
+          🏗️ LOBİYE KATIL
+        </button>
+
+        <div class="login-demo-row">
+          <button type="button" class="btn-sky-outline btn-sm" id="btn-quick-demo">
+            🤖 Tek Başına Hızlı Demo Başlat (5 Bot Rakiple)
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 2. BEKLEME LOBİSİ                                                     -->
+  <!-- ===================================================================== -->
+  <section id="view-lobby" class="view">
+    <div class="lobby-container">
+      <div class="arcade-card lobby-card">
+        <div class="lobby-wait-pill">
+          <span class="wait-dot"></span>
+          <span>ÖĞRETMENİN YARIŞMAYI BAŞLATMASI BEKLENİYOR...</span>
+        </div>
+
+        <div class="lobby-top-banner">
+          <div>
+            <span class="lbl-xs">SINIF / ŞUBE</span>
+            <div class="lobby-branch-big" id="lobby-branch-badge">9-A</div>
+          </div>
+          <div class="lobby-self-box" id="lobby-self-card"></div>
+        </div>
+
+        <div class="lobby-rules-row">
+          <div class="rule-card">
+            <div class="rule-ico">📝</div>
+            <strong>1. Soruyu Bil</strong>
+            <p>Operatör, işlem önceliği veya ifade sorusuna 3 şıktan doğru olanı seç.</p>
+          </div>
+          <div class="rule-card">
+            <div class="rule-ico">🏗️</div>
+            <strong>2. Katı Bırak</strong>
+            <p>Vinçteki pencereli bina katını <strong>BOŞLUK</strong> veya <strong>TIKLAMA</strong> ile kuleye indir.</p>
+          </div>
+          <div class="rule-card">
+            <div class="rule-ico">⭐</div>
+            <strong>3. Tam İsabet & Denge</strong>
+            <p>Tam ortaya oturtursan <strong>+50 Bonus!</strong> Kayık oturursa kule sallanmaya başlar.</p>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h3>👥 Lobideki Arkadaşların (<span id="lobby-player-count">0</span>)</h3>
+          <button type="button" class="btn-sky-outline btn-sm" id="btn-lobby-reset">
+            🔄 Oturumu Sıfırla / Yeni Öğrenci
+          </button>
+        </div>
+        <div id="lobby-players-list" class="lobby-players-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. CANLI OYUN ARENASI (SOL SORU PANELİ | ORTA TOWER BLOXX | SAĞ TOP 5)-->
+  <!-- ===================================================================== -->
+  <section id="view-game" class="view">
+    <div class="arena-layout">
+      <!-- SOL SÜTUN: Oyun Alanını Kapatmayan Beyaz/Mavi Soru Paneli -->
+      <aside class="question-column">
+        <!-- Oyuncu (İfadeli Canlı Karakter) & Süre Kartı -->
+        <div class="arcade-panel status-strip">
+          <div class="status-player">
+            <div class="mascot-wrap">
+              <div class="hud-mascot-avatar" id="hud-avatar"></div>
+              <div class="mood-bubble hidden" id="hud-mood-bubble">Harika! 🎉</div>
+            </div>
+            <div class="status-player-text">
+              <strong id="hud-name">Öğrenci</strong>
+              <span id="hud-branch" class="branch-badge">9-A</span>
+            </div>
+          </div>
+          <div class="timer-pill" id="hud-timer-box">
+            <span>⏱️</span>
+            <strong id="hud-timer">10:00</strong>
+          </div>
+        </div>
+
+        <!-- Soru Kartı -->
+        <div class="arcade-card question-panel" id="question-panel">
+          <div class="q-top-row">
+            <span class="q-topic-pill" id="q-topic-badge">➕ Matematiksel</span>
+            <span class="q-counter" id="q-counter">Soru #1</span>
+          </div>
+
+          <!-- Soru Modu İçeriği -->
+          <div id="q-active-body">
+            <div class="q-prompt" id="q-prompt">Soru yükleniyor...</div>
+            <div class="q-code hidden" id="q-code">10 MOD 3 = ?</div>
+            <div class="q-options" id="q-options"></div>
+            <div class="q-feedback hidden" id="q-feedback"></div>
+          </div>
+
+          <!-- Vinç Aktif Modu İçeriği -->
+          <div id="q-crane-ready" class="crane-ready-box hidden">
+            <div class="crane-ready-icon">🏗️</div>
+            <h3>HARİKA! VİNÇ HAZIR!</h3>
+            <p>Kancadaki renkli apartman katını kulenin tam üzerine indirmek için:</p>
+            <div class="crane-key-hint">
+              <span class="kbd-chip">BOŞLUK (SPACE)</span>
+              <span>veya</span>
+              <span class="kbd-chip kbd-blue">KULEYE TIKLA</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kişisel Rekor & Doğruluk Özeti -->
+        <div class="arcade-panel stats-mini-bar">
+          <div class="mini-stat">
+            <span>🏆 En Yüksek</span>
+            <strong id="hud-best-floors">0 Kat</strong>
+          </div>
+          <div class="mini-stat">
+            <span>⭐ Tam İsabet</span>
+            <strong id="hud-perfects">0</strong>
+          </div>
+          <div class="mini-stat">
+            <span>✅ Doğru</span>
+            <strong id="hud-correct">0</strong>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ORTA SÜTUN: Tower Bloxx 2D Çizgi Film Gökdelen Sahnesi -->
+      <div class="tower-stage" id="canvas-stage">
+        <canvas id="tower-canvas"></canvas>
+
+        <!-- SOL ÜST: Büyük Turuncu Kat Sayacı (Örn: 4 Kat) -->
+        <div class="hud-floor-counter" aria-label="Kat Sayısı">
+          <span class="floor-big-num" id="hud-floors-big">0</span>
+          <span class="floor-big-label">Kat</span>
+        </div>
+
+        <!-- ÜST ORTA: Canlı Sıralama Değişim Bildirimi -->
+        <div class="rank-banner hidden" id="rank-banner"></div>
+
+        <!-- SAĞ ÜST: SKOR Tabelası + 3 Kırmızı Kalp -->
+        <div class="hud-score-hearts">
+          <div class="score-signboard">
+            <span class="score-lbl">SKOR:</span>
+            <span class="score-num" id="hud-score-val">0</span>
+          </div>
+          <div class="hearts-row" id="hud-hearts" title="Kalan Can">
+            <span class="heart-icon">❤️</span>
+            <span class="heart-icon">❤️</span>
+            <span class="heart-icon">❤️</span>
+          </div>
+        </div>
+
+        <!-- Alt Bırakma Yönergesi (Vinç sallanırken) -->
+        <div class="drop-bar hidden" id="drop-prompt">
+          <span>🎯</span>
+          <strong>BOŞLUK</strong> veya <strong>TIKLA</strong> — Katı Bırak!
+        </div>
+
+        <!-- 3 Can Bitti -> Tekrar Başla Örtüsü -->
+        <div class="stage-overlay hidden" id="gameover-overlay">
+          <div class="arcade-card overlay-card">
+            <div class="overlay-emoji">🏗️💔</div>
+            <h2>3 CANIN BİTTİ!</h2>
+            <p class="overlay-summary" id="gameover-summary">
+              Bu denemede <strong>0 Kat</strong> çıktın! Rekorun liderlik tablosunda kayıtlı.
+            </p>
+            <button type="button" class="btn-orange btn-xl" id="btn-retry-tower">
+              🔄 Yeniden Başla & Rekorunu Geç!
+            </button>
+          </div>
+        </div>
+
+        <!-- Duraklatıldı Örtüsü -->
+        <div class="stage-overlay hidden" id="pause-overlay">
+          <div class="arcade-card overlay-card">
+            <div class="overlay-emoji">⏸️</div>
+            <h2>YARIŞMA DURAKLATILDI</h2>
+            <p class="overlay-summary">Öğretmen yarışmayı tekrar başlattığında kaldığın yerden devam edeceksin.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAĞ SÜTUN: Canlı Sınıf Liderlik Şeridi (Top 5 + Kendi Sırası) -->
+      <aside class="leaderboard-column arcade-panel">
+        <div class="lb-head">
+          <h3>🏆 Canlı Liderlik</h3>
+          <span class="live-dot-tag">● CANLI</span>
+        </div>
+        <div class="lb-sub">İlk 5 Kule Mimarı</div>
+
+        <div id="live-top5-list" class="lb-list"></div>
+
+        <div id="live-self-rank-box" class="lb-self-footer hidden"></div>
+
+        <div class="lb-total-footer">
+          <span>Toplam Yarışmacı:</span>
+          <strong id="lb-total-count">0</strong>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 4. YARIŞMA SONU KONFETİLİ PODYUM                                      -->
+  <!-- ===================================================================== -->
+  <section id="view-podium" class="view">
+    <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+    <div class="podium-container">
+      <div class="podium-header">
+        <div class="hero-badge">🏆 YARIŞMA TAMAMLANDI</div>
+        <h1>İLK 3 KULE ŞAMPİYONU</h1>
+        <p id="podium-subtitle">Canlı Sınıf Yarışması • Tüm Katılımcılar</p>
+      </div>
+
+      <div class="podium-stage" id="podium-stage"></div>
+
+      <div class="arcade-card podium-table-card">
+        <div class="table-toolbar">
+          <div class="branch-filters" id="podium-branch-filters"></div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn-sky-outline btn-sm" id="btn-podium-export">📥 Excel (CSV) İndir</button>
+            <button type="button" class="btn-sky-outline btn-sm" id="btn-podium-fullscreen">📺 Tam Ekran</button>
+            <button type="button" class="btn-orange btn-sm" id="btn-podium-new-student">🔄 Yeni Öğrenci Girişi</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Sıra</th>
+                <th>Öğrenci</th>
+                <th>Sınıf</th>
+                <th>En Yüksek Kat</th>
+                <th>Tam İsabet</th>
+                <th>Doğru / Yanlış</th>
+                <th>En Yüksek Skor</th>
+              </tr>
+            </thead>
+            <tbody id="podium-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5. ÖĞRETMEN KONTROL PANELİ (Şifre: gg1234)                            -->
+  <!-- ===================================================================== -->
+  <section id="view-teacher" class="view">
+    <div class="teacher-shell">
+      <div class="arcade-panel teacher-topbar">
+        <div class="teacher-room-info">
+          <div>
+            <span class="lbl-xs">CANLI SINIF YARIŞMASI (ODA KODSUZ)</span>
+            <div class="teacher-code-row">
+              <strong id="t-room-code" class="teacher-title-badge">SINIF LOBİSİ</strong>
+              <span id="t-room-status" class="status-pill status-lobby">LOBİDE</span>
+            </div>
+          </div>
+          <div class="teacher-timer-box">
+            <span class="lbl-xs">KALAN SÜRE</span>
+            <strong id="t-timer-display">10:00</strong>
+          </div>
+        </div>
+
+        <div class="toolbar-actions">
+          <button type="button" class="btn-sky-outline btn-sm" id="t-btn-copy-link">🔗 Katılım Linkini Kopyala</button>
+          <button type="button" class="btn-sky-outline btn-sm" id="t-btn-projector">📺 Tahtaya Yansıt</button>
+          <button type="button" class="btn-pill btn-sm" id="t-btn-exit">✖ Çıkış</button>
+        </div>
+      </div>
+
+      <!-- Kumanda Paneli -->
+      <div class="arcade-panel teacher-controls">
+        <div class="ctrl-group">
+          <span class="lbl-xs">YARIŞMA SÜRESİ (DK)</span>
+          <div class="btn-row">
+            <button type="button" class="dur-btn" data-min="3">3 dk</button>
+            <button type="button" class="dur-btn" data-min="5">5 dk</button>
+            <button type="button" class="dur-btn active" data-min="10">10 dk</button>
+            <button type="button" class="dur-btn" data-min="15">15 dk</button>
+            <button type="button" class="dur-btn" data-min="20">20 dk</button>
+            <input type="number" id="t-custom-min" min="1" max="60" value="10" class="input-mini" />
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="lbl-xs">YARIŞMA KONTROLÜ</span>
+          <div class="btn-row">
+            <button type="button" class="btn-green" id="t-btn-start">▶️ Başlat</button>
+            <button type="button" class="btn-orange hidden" id="t-btn-pause">⏸️ Duraklat</button>
+            <button type="button" class="btn-green hidden" id="t-btn-resume">▶️ Devam Et</button>
+            <button type="button" class="btn-red" id="t-btn-finish">🏁 Bitir & Podyum</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="lbl-xs">OTURUM & TEST</span>
+          <div class="btn-row">
+            <button type="button" class="btn-sky-outline btn-sm" id="t-btn-bots">🤖 Demo Botları Ekle</button>
+            <button type="button" class="btn-red-outline btn-sm" id="t-btn-reset-all">🧹 Tüm Oturumları Temizle</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Konu Filtresi -->
+      <div class="arcade-panel teacher-topics">
+        <span class="lbl-xs">AKTİF KONU GRUPLARI:</span>
+        <div class="topic-toggles" id="t-topic-toggles"></div>
+      </div>
+
+      <!-- Sekmeler -->
+      <div class="teacher-tabs">
+        <button type="button" class="tab-btn active" data-tab="live">👥 Canlı Oyuncular</button>
+        <button type="button" class="tab-btn" data-tab="podium">🏆 İlk 3 Podyum & Sıralama</button>
+        <button type="button" class="tab-btn" data-tab="db">☁️ Veritabanı & Ağ Ayarları</button>
+        <button type="button" class="tab-btn" data-tab="questions">📚 200+ Soru Havuzu</button>
+      </div>
+
+      <!-- Sekme 1: Canlı Oyuncular -->
+      <div class="tab-pane active" id="t-pane-live">
+        <div class="teacher-live-grid">
+          <div class="arcade-panel">
+            <div class="section-head">
+              <h3>📋 Aktif Öğrenciler (<span id="t-player-count">0</span>)</h3>
+              <span class="muted-sm">Uygunsuz adları tek tıkla çıkarabilirsiniz</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Öğrenci</th>
+                    <th>Sınıf</th>
+                    <th>En Yüksek Kat</th>
+                    <th>Doğru/Yanlış</th>
+                    <th>Skor</th>
+                    <th>İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="t-players-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="arcade-panel">
+            <div class="section-head">
+              <h3>📢 Canlı Yarışma Akışı</h3>
+              <span class="live-dot-tag">● CANLI</span>
+            </div>
+            <div class="teacher-feed-list" id="t-feed-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sekme 2: Podyum -->
+      <div class="tab-pane" id="t-pane-podium">
+        <div class="arcade-panel">
+          <div class="section-head">
+            <h3>🏆 Sınıf / Okul Genel Sıralaması</h3>
+            <div class="btn-row">
+              <button type="button" class="btn-orange btn-sm" id="t-btn-open-full-podium">🎉 Konfetili Podyumu Yansıt</button>
+              <button type="button" class="btn-sky-outline btn-sm" id="t-btn-export-csv">📥 Excel (CSV) İndir</button>
+            </div>
+          </div>
+          <div class="branch-filters" id="t-podium-filters"></div>
+          <div class="podium-stage podium-compact" id="t-podium-stage"></div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sıra</th>
+                  <th>Öğrenci</th>
+                  <th>Sınıf</th>
+                  <th>En Yüksek Kat</th>
+                  <th>Tam İsabet</th>
+                  <th>Doğru / Yanlış</th>
+                  <th>Skor</th>
+                </tr>
+              </thead>
+              <tbody id="t-podium-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sekme 3: Veritabanı & Ağ -->
+      <div class="tab-pane" id="t-pane-db">
+        <div class="db-grid">
+          <div class="arcade-panel">
+            <h3>🌐 Mevcut Bağlantı Durumu</h3>
+            <div class="db-status-box" id="t-db-status-box"></div>
+            <p class="muted-sm mt-12">
+              <strong>Okul Laboratuvarı:</strong> <code>python3 server.py</code> çalışırken aynı ağdaki tüm bilgisayarlar doğrudan bağlanır (API anahtarı gerekmez).<br/>
+              <strong>İnternet / Çoklu Cihaz:</strong> Firebase Realtime Database URL'nizi veya Supabase bilgilerinizi sağdan girerek anında buluta geçebilirsiniz.
+            </p>
+          </div>
+
+          <div class="arcade-panel">
+            <h3>☁️ Bulut Veritabanı Ayarları (Firebase / Supabase)</h3>
+            <div class="form-group">
+              <label for="t-firebase-url">Firebase Realtime Database URL</label>
+              <input type="url" id="t-firebase-url" placeholder="https://proje-default-rtdb.europe-west1.firebasedatabase.app" />
+            </div>
+            <div class="divider-or">VEYA SUPABASE</div>
+            <div class="form-group">
+              <label for="t-supabase-url">Supabase Project URL</label>
+              <input type="url" id="t-supabase-url" placeholder="https://xxxx.supabase.co" />
+            </div>
+            <div class="form-group">
+              <label for="t-supabase-key">Supabase Anon Key</label>
+              <input type="text" id="t-supabase-key" placeholder="eyJhbGciOi..." />
+            </div>
+            <div class="btn-row mt-12">
+              <button type="button" class="btn-green" id="t-btn-save-db">💾 Kaydet ve Bağlan</button>
+              <button type="button" class="btn-sky-outline" id="t-btn-clear-db">🧹 Bulut Ayarını Temizle</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sekme 4: 200+ Soru Havuzu -->
+      <div class="tab-pane" id="t-pane-questions">
+        <div class="arcade-panel">
+          <div class="section-head">
+            <h3 id="t-q-total-title">📚 9. Sınıf Soru Bankası (200 Soru)</h3>
+            <div class="branch-filters" id="t-q-filters"></div>
+          </div>
+          <div class="questions-preview-grid" id="t-questions-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODALLAR -->
+  <div id="modal-teacher-auth" class="modal hidden">
+    <div class="modal-backdrop" data-close-modal="modal-teacher-auth"></div>
+    <div class="modal-box arcade-card">
+      <h3>👩‍🏫 Öğretmen Paneli Girişi</h3>
+      <p class="muted-sm">Yarışmayı yönetmek için öğretmen şifresini girin.</p>
+      <form id="teacher-auth-form">
+        <div class="form-group mt-12">
+          <label for="input-teacher-pass">Şifre</label>
+          <input type="password" id="input-teacher-pass" placeholder="Şifreyi girin..." required />
+        </div>
+        <div id="teacher-auth-error" class="error-text hidden">Hatalı şifre! Tekrar deneyin.</div>
+        <div class="modal-actions">
+          <button type="button" class="btn-pill" data-close-modal="modal-teacher-auth">İptal</button>
+          <button type="submit" class="btn-orange">Giriş Yap</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-projector" class="modal hidden">
+    <div class="modal-backdrop" data-close-modal="modal-projector"></div>
+    <div class="modal-box modal-projector-box arcade-card">
+      <div class="hero-badge">📢 AKILLI TAHTA / PROJEKSİYON EKRANI</div>
+      <h2>KULE BLOXX YARIŞMASINA KATILIN!</h2>
+      <p class="muted-sm" style="font-size:1.05rem;margin-top:6px;">
+        Aşağıdaki adresi tarayıcıda açın, <strong>Ad-Soyad</strong> ve <strong>Sınıfınızı</strong> seçip lobiye katılın!
+      </p>
+      <div class="projector-url-box">
+        <span class="lbl-xs">TARAYICIDAN AÇILACAK ADRES</span>
+        <strong id="projector-url">http://...</strong>
+      </div>
+      <div class="projector-stats">
+        <span>👥 Bağlı Öğrenci: <strong id="projector-players">0</strong></span>
+        <span>⏱️ Süre: <strong id="projector-timer">10:00</strong></span>
+      </div>
+      <div class="modal-actions center">
+        <button type="button" class="btn-sky-outline" id="btn-projector-copy">🔗 Linki Kopyala</button>
+        <button type="button" class="btn-orange" data-close-modal="modal-projector">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
